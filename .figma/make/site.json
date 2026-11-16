@@ -1,0 +1,10 @@
+{
+  "description": "This dynamic broker application enables users to trade stocks and cryptocurrencies, manage portfolios, and track orders seamlessly on both desktop and mobile.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
