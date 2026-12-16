@@ -252,14 +252,18 @@ export default function TickerDetailPage({ tickerId, nav, watchlists }: Props) {
                 <p className="font-mono text-[10px] text-muted tracking-widest">FUNDAMENTALS</p>
               </div>
               <div className="px-4">
-                <InfoRow label="MARKET CAP" value={ticker.marketCap ? ticker.marketCap.toLocaleString() : "Unknown"} />
-                <InfoRow label="VOLUME" value={ticker.volume ? ticker.volume.toLocaleString() : ""} />
-                <InfoRow label="AVG. VOLUME" value={ticker.avgVolume ? ticker.avgVolume.toLocaleString() :""} />
-                <InfoRow label="TURNOVER" value={ticker.turnover? ticker.turnover.toLocaleString():""} />
-                {ticker.peRatio !== undefined && <InfoRow label="P/E RATIO" value={ ticker.peRatio ? ticker.peRatio.toFixed(2) : "Unknown"} />}
-                {ticker.eps !== undefined && <InfoRow label="EPS (TTM)" value={ticker.eps? ticker.eps.toLocaleString():"Unknown"} />}
-                {ticker.totalShares !== undefined && <InfoRow label="TOTAL SHARES" value={ticker.totalShares ? ticker.totalShares.toLocaleString():""} />}
-                {ticker.floatShares !== undefined && <InfoRow label="FLOAT SHARES" value={ticker.floatShares ?ticker.floatShares.toLocaleString() : ""} />}
+                {ticker.marketCap &&<InfoRow label="MARKET CAP" value={ ticker.marketCap.toLocaleString()} />}
+                {ticker.volume && <InfoRow label="VOLUME" value={ticker.volume.toLocaleString() } />}
+                {ticker.avgVolume &&<InfoRow label="AVG. VOLUME" value={ ticker.avgVolume.toLocaleString()} />}
+                {ticker.turnover &&<InfoRow label="TURNOVER" value={ ticker.turnover.toLocaleString()} />}
+                {ticker.tickerType ==="stock" &&(
+                  <InfoRow label="All Time High" value={ticker.allTimeHigh? ticker.allTimeHigh.toLocaleString():""} />)}
+                {ticker.tickerType ==="stock" &&(
+                  <InfoRow label="All Time Low" value={ticker.allTimeLow? ticker.allTimeLow.toLocaleString():""} />)}
+                {ticker.peRatio  && <InfoRow label="P/E RATIO" value={ ticker.peRatio ? ticker.peRatio.toFixed(2) : "Unknown"} />}
+                {ticker.eps  && <InfoRow label="EPS (TTM)" value={ticker.eps? ticker.eps.toLocaleString():"Unknown"} />}
+                {ticker.totalShares  && <InfoRow label="TOTAL SHARES" value={ticker.totalShares ? ticker.totalShares.toLocaleString():""} />}
+                {ticker.floatShares  && <InfoRow label="FLOAT SHARES" value={ticker.floatShares ?ticker.floatShares.toLocaleString() : ""} />}
               </div>
             </div>
 

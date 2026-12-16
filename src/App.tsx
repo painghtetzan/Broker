@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { User, Order, WatchlistFolder, REAL_USER, DEMO_USER, INITIAL_ORDERS, INITIAL_WATCHLISTS } from "./data/mockData";
 
 import LoginPage from "./pages/LoginPage";
+import SignUpPage from "./pages/SignUpPage";
+import AccountSelectionPage from "./pages/AccountSelectionPage";
 import Layout from "./components/Layout";
 import AccountPage from "./pages/AccountPage";
 import ExecutionHistoryPage from "./pages/ExecutionHistoryPage";
@@ -38,6 +40,8 @@ export interface NavActions {
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authView, setAuthView] = useState<"login" | "signup">("login");
   const [nav, setNav] = useState<NavState>({
     mainPage: "account",
     subPage: null,
@@ -86,14 +90,42 @@ export default function App() {
     updateWatchlists: (wl) => setWatchlists(wl),
     logout: () => {
       setUser(null);
+      setIsAuthenticated(false);
+      setAuthView("login");
       setOrders(INITIAL_ORDERS);
       setWatchlists(INITIAL_WATCHLISTS);
       setNav({ mainPage: "account", subPage: null, selectedTickerId: null, selectedHoldingId: null });
     },
   };
 
+  if (!isAuthenticated) {
+    if (authView === "signup") {
+      return (
+        <SignUpPage
+          onSignUp={() => setIsAuthenticated(true)}
+          onShowLogin={() => setAuthView("login")}
+        />
+      );
+    }
+
+    return (
+      <LoginPage
+        onLogin={() => setIsAuthenticated(true)}
+        onShowSignUp={() => setAuthView("signup")}
+      />
+    );
+  }
+
   if (!user) {
-    return <LoginPage onLogin={(t) => setUser(t === "real" ? REAL_USER : DEMO_USER)} />;
+    return (
+      <AccountSelectionPage
+        onSelect={(type) => setUser(type === "real" ? REAL_USER : DEMO_USER)}
+        onBackToLogin={() => {
+          setIsAuthenticated(false);
+          setAuthView("login");
+        }}
+      />
+    );
   }
 
   const renderContent = () => {

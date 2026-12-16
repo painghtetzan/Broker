@@ -4,6 +4,7 @@ export type PriceUpdate = {
     type: "price_update"
     ticker: string
     name:string
+    tickerType:string
     price: number
     change: number
     changePct: number

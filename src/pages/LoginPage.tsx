@@ -1,20 +1,24 @@
 import { useState } from "react";
-import { AccountType } from "../data/mockData";
+import { useAuth } from "../hooks/useAuth";
 
 interface Props {
-  onLogin: (type: AccountType) => void;
+  onLogin: () => void;
+  onShowSignUp: () => void;
 }
 
-export default function LoginPage({ onLogin }: Props) {
-  const [mode, setMode] = useState<"choose" | "live">("choose");
+export default function LoginPage({ onLogin, onShowSignUp }: Props) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const { login, loading, error } = useAuth();
 
-  const handleLiveLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    setTimeout(() => { setLoading(false); onLogin("real"); }, 1200);
+    try {
+      await login({ email: email.trim(), password });
+      onLogin();
+    } catch {
+      // error state is already populated by useAuth
+    }
   };
 
   return (
@@ -52,85 +56,59 @@ export default function LoginPage({ onLogin }: Props) {
           </div>
         </div>
 
-        {mode === "choose" && (
-          <div className="space-y-3">
-            <button
-              onClick={() => setMode("live")}
-              className="relative w-full group cursor-pointer"
-            >
-              <div className="absolute inset-0 bg-brand/10 border border-brand/50 transition-all group-hover:border-brand group-hover:bg-brand/15" />
-              <div className="absolute top-0 left-0 w-3 h-3 border-t border-l border-brand" />
-              <div className="absolute bottom-0 right-0 w-3 h-3 border-b border-r border-brand" />
-              <div className="relative px-5 py-3.5 font-display font-600 text-brand tracking-[0.2em] text-sm glow-brand">
-                LIVE ACCOUNT LOGIN
-              </div>
-            </button>
-
-            <button
-              onClick={() => onLogin("demo")}
-              className="relative w-full group cursor-pointer"
-            >
-              <div className="absolute inset-0 bg-panel-alt border border-edge transition-all group-hover:border-muted" />
-              <div className="absolute top-0 left-0 w-3 h-3 border-t border-l border-muted" />
-              <div className="absolute bottom-0 right-0 w-3 h-3 border-b border-r border-muted" />
-              <div className="relative px-5 py-3.5 font-display font-600 text-muted tracking-[0.2em] text-sm group-hover:text-text">
-                ENTER DEMO MODE
-              </div>
-            </button>
-
-            <div className="mt-6 border border-edge bg-panel-alt p-3">
-              <p className="font-mono text-[10px] text-dim tracking-wider text-center leading-relaxed">
-                DEMO // Simulated data · No real funds at risk
-              </p>
-            </div>
-          </div>
-        )}
-
-        {mode === "live" && (
-          <form onSubmit={handleLiveLogin} className="space-y-3">
-            <div>
-              <label className="block font-mono text-[10px] text-muted tracking-widest mb-2">EMAIL ADDRESS</label>
-              <div className="relative">
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="alex.chen@email.com"
-                  className="w-full bg-panel border border-edge px-4 py-3 text-sm text-text placeholder-dim/50 focus:outline-none focus:border-brand transition-colors font-mono"
-                  required
-                />
-              </div>
-            </div>
-            <div>
-              <label className="block font-mono text-[10px] text-muted tracking-widest mb-2">PASSWORD</label>
+        <form onSubmit={handleLogin} className="space-y-3">
+          <div>
+            <label className="block font-mono text-[10px] text-muted tracking-widest mb-2">EMAIL ADDRESS</label>
+            <div className="relative">
               <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full bg-panel border border-edge px-4 py-3 text-sm text-text placeholder-dim/30 focus:outline-none focus:border-brand transition-colors font-mono"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="alex.chen@email.com"
+                className="w-full bg-panel border border-edge px-4 py-3 text-sm text-text placeholder-dim/50 focus:outline-none focus:border-brand transition-colors font-mono"
                 required
               />
             </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="relative w-full group cursor-pointer mt-2 disabled:opacity-50"
-            >
-              <div className="absolute inset-0 bg-brand/10 border border-brand/60 group-hover:bg-brand/20 transition-all" />
-              <div className="relative px-5 py-3.5 font-display font-600 text-brand tracking-[0.2em] text-sm glow-brand">
-                {loading ? "AUTHENTICATING..." : "SIGN IN"}
-              </div>
-            </button>
+          </div>
+          <div>
+            <label className="block font-mono text-[10px] text-muted tracking-widest mb-2">PASSWORD</label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              className="w-full bg-panel border border-edge px-4 py-3 text-sm text-text placeholder-dim/30 focus:outline-none focus:border-brand transition-colors font-mono"
+              required
+            />
+          </div>
+
+          {error && (
+            <p className="border border-bear/30 bg-bear/5 px-3 py-2 text-bear font-mono text-[10px] text-center">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="relative w-full group cursor-pointer mt-2 disabled:opacity-50"
+          >
+            <div className="absolute inset-0 bg-brand/10 border border-brand/60 group-hover:bg-brand/20 transition-all" />
+            <div className="relative px-5 py-3.5 font-display font-600 text-brand tracking-[0.2em] text-sm glow-brand">
+              {loading ? "AUTHENTICATING..." : "SIGN IN"}
+            </div>
+          </button>
+          <div className="text-center pt-2">
+            <span className="font-mono text-[10px] text-dim tracking-widest">NEW TO APEX? </span>
             <button
               type="button"
-              onClick={() => setMode("choose")}
-              className="w-full font-mono text-[10px] text-dim hover:text-muted py-2 tracking-widest transition-colors cursor-pointer"
+              onClick={onShowSignUp}
+              className="font-mono text-[10px] text-brand hover:text-bright tracking-widest cursor-pointer transition-colors"
             >
-              ← BACK
+              CREATE ACCOUNT
             </button>
-          </form>
-        )}
+          </div>
+        </form>
 
         <div className="mt-8 grid grid-cols-3 gap-3">
           {[

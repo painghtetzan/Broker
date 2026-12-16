@@ -14,7 +14,7 @@ export default function WatchlistPage({ watchlists, nav }: Props) {
   const [showAddFolder, setShowAddFolder] = useState(false);
   const [showAddTicker, setShowAddTicker] = useState(false);
   const [tickerSearch, setTickerSearch] = useState("");
-
+  
   const folder = folders.find((f) => f.id === activeFolder);
 
   const addFolder = () => {
