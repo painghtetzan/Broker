@@ -3,6 +3,7 @@ import { tickers, MarketStatus, AssetType, fmtCurrency, fmtNumber, WatchlistFold
 import { NavActions } from "../App";
 import { PriceController } from "@/controllers/priceController";
 import { PriceUpdate } from "@/Types/type";
+import Skeleton from "@/components/Skeleton";
 
 interface Props {
   nav: NavActions;
@@ -92,67 +93,56 @@ function TickerRow({ ticker, onClick }: { ticker: PriceUpdate; onClick: () => vo
   );
 }
 
-function FakeTickerRow({ticker}:{ticker:string}) {
+function SkeletonTickerRow({ ticker }: { ticker: string }) {
+  const name = tickers.find((t) => t.symbol === ticker)?.name ?? "";
 
   return (
-    <button
-      
-      className="scan-row w-full grid grid-cols-[auto_1fr_auto_auto_auto_auto] lg:grid-cols-[auto_1fr_auto_auto_auto_auto_auto_auto] items-center gap-4 px-5 py-3 border-b border-edge last:border-0 hover:bg-panel-alt cursor-pointer text-left transition-colors group"
+    <div
+      aria-busy="true"
+      aria-label={`Loading ${ticker} price`}
+      className="w-full grid grid-cols-[auto_1fr_auto_auto_auto_auto] lg:grid-cols-[auto_1fr_auto_auto_auto_auto_auto_auto] items-center gap-4 px-5 py-3 border-b border-edge last:border-0 text-left"
     >
       {/* Symbol */}
-      <div className="w-10 h-10 bg-panel-alt border border-edge flex items-center justify-center text-[9px] font-display font-700 text-muted tracking-wide flex-shrink-0 group-hover:border-brand/30 transition-colors">
+      <div className="w-10 h-10 bg-panel-alt border border-edge flex items-center justify-center text-[9px] font-display font-700 text-muted tracking-wide flex-shrink-0">
         {ticker}
       </div>
 
       {/* Name */}
       <div>
         <p className="font-display font-600 text-sm text-bright tracking-wide">{ticker}</p>
-        <p className="text-xs text-muted truncate max-w-[140px] lg:max-w-none">{tickers.find((t)=>t.symbol===ticker)?.name??""}</p>
+        {name ? (
+          <p className="text-xs text-muted truncate max-w-[140px] lg:max-w-none">{name}</p>
+        ) : (
+          <Skeleton className="h-3 w-24 mt-1" />
+        )}
       </div>
 
-      {/* Market status - desktop only */}
-      {/* <div className="hidden lg:block">
-        {ticker.type === "stock" ? (
-          <MktStatusBadge status={ticker.marketStatus} />
-        ) : (
-          <MktStatusBadge status="24hr" />
-        )}prices
-      </div> */}
-
       {/* Price */}
-      <div className="text-right">
-        <p className="font-mono text-sm font-00 text-bright">loading...</p>
+      <div className="flex justify-end">
+        <Skeleton className="h-4 w-16" />
       </div>
 
       {/* Change */}
-      <div className="text-right min-w-[70px]">
-        <p className={`font-mono text-sm font-600 `}>
-          -
-        </p>
-        <p className={`font-mono text-[11px] `}>
-          -
-        </p>
+      <div className="flex flex-col items-end gap-1.5 min-w-[70px]">
+        <Skeleton className="h-4 w-12" />
+        <Skeleton className="h-3 w-10" />
       </div>
 
       {/* Market Cap - desktop */}
-      <div className="hidden lg:block text-right min-w-[80px]">
-        <p className="font-mono text-xs text-text">
-           "—"
-        </p>
+      <div className="hidden lg:flex flex-col items-end gap-1 min-w-[80px]">
+        <Skeleton className="h-3.5 w-14" />
         <p className="font-mono text-[10px] text-dim">Mkt Cap</p>
       </div>
 
       {/* Volume - desktop */}
-      <div className="hidden lg:block text-right min-w-[80px]">
-        <p className="font-mono text-xs text-text">
-   "loading"
-</p>
+      <div className="hidden lg:flex flex-col items-end gap-1 min-w-[80px]">
+        <Skeleton className="h-3.5 w-14" />
         <p className="font-mono text-[10px] text-dim">Volume</p>
       </div>
 
       {/* Indicator bar */}
-      <div className={`w-1 h-8 flex-shrink-0 `} />
-    </button>
+      <Skeleton className="w-1 h-8 flex-shrink-0" />
+    </div>
   );
 }
 
@@ -340,12 +330,10 @@ export default function MarketPage({ nav, watchlists }: Props) {
       {/* Ticker list */}
       <div className="flex-1 overflow-y-auto">
         <div className="bg-panel">
-          {watchlist.map((w)=>!prices.find((p)=>p.ticker===w)&&
-        (
-              <FakeTickerRow ticker={w} />
-            )
-        )}
-          {prices.length === 0 ? (
+          {watchlist.map((w) =>
+            !prices.find((p) => p.ticker === w) && <SkeletonTickerRow key={w} ticker={w} />,
+          )}
+          {prices.length === 0 && watchlist.length === 0 ? (
             <div className="py-20 text-center">
               <p className="font-mono text-sm text-dim tracking-widest">NO RESULTS</p>
             </div>
